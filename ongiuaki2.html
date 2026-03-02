@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Giữa Kì 2 - Toán 12</title>
+    
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .header-info {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #eee;
+        }
+        
+        .question-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            transition: all 0.3s;
+        }
+        .question-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.1);
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        .question-content {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-label:hover {
+            background: #e8f4f8;
+            border-color: #3498db;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+        
+        /* Trạng thái sau khi nộp bài */
+        .option-label.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            font-weight: bold;
+        }
+        .option-label.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 30px;
+        }
+        .btn-submit:hover {
+            background: #2980b9;
+        }
+        .btn-submit:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        #result-area {
+            display: none;
+            text-align: center;
+            background: #eafaf1;
+            padding: 30px;
+            border-radius: 8px;
+            border: 2px solid #2ecc71;
+            margin-top: 30px;
+        }
+        .score-text {
+            font-size: 2em;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ĐỀ ÔN TẬP GIỮA HỌC KÌ II - TOÁN 12</h1>
+    <div class="header-info">
+        <p><b>Chương IV:</b> Nguyên hàm, Tích phân & Ứng dụng | <b>Chương V:</b> Phương trình Oxyz</p>
+        <p>Số lượng: 20 câu trắc nghiệm | Hãy chọn đáp án đúng nhất.</p>
+    </div>
+
+    <div id="quiz-container">
+        </div>
+
+    <button id="btn-submit" class="btn-submit" onclick="submitQuiz()">NỘP BÀI & CHẤM ĐIỂM</button>
+
+    <div id="result-area">
+        <h2>🎉 HOÀN THÀNH BÀI TẬP!</h2>
+        <p>Kết quả của bạn:</p>
+        <div id="score-text" class="score-text"></div>
+        <p><i>Hãy lướt lên trên để xem các câu trả lời đúng (màu xanh) và sai (màu đỏ).</i></p>
+        <button class="btn-submit" style="width: auto; padding: 10px 30px; margin: 20px auto 0; background: #e67e22;" onclick="location.reload()">Làm lại từ đầu</button>
+    </div>
+</div>
+
+<script>
+    // --- NGÂN HÀNG DỮ LIỆU CÂU HỎI (Trích xuất từ file PDF) ---
+    // Chú ý: Các ký hiệu LaTeX phải thêm dấu backslash (\\) để JS không bị lỗi.
+    const questions = [
+        {
+            title: "Phần 1: Nguyên Hàm & Tích Phân",
+            q: "Cho hàm số $f(x)=3x^{2}+2x$. Trong các hàm số dưới đây, hàm số nào là một nguyên hàm của $f(x)$ trên $\\mathbb{R}$?",
+            opts: ["$F(x)=x^{3}+x^{2}-4$", "$F(x)=\\frac{x^{3}}{3}+\\frac{x^{2}}{2}$", "$F(x)=x^{3}-x^{2}+1$", "$F(x)=3x^{3}+x^{2}$"],
+            ans: 0
+        },
+        {
+            q: "Cho hàm số $f(x)=1+e^{x}$. Khẳng định nào dưới đây đúng?",
+            opts: ["$\\int f(x)dx=x+xe^{x-1}+C$", "$\\int f(x)dx=1+e^{x}+C$", "$\\int f(x)dx=x+e^{x}+C$", "$\\int f(x)dx=1+xe^{x-1}+C$"],
+            ans: 2
+        },
+        {
+            q: "Biết $F(x)$ là một nguyên hàm của hàm số $f(x)=e^{2x}$ và $F(0)=0$. Giá trị của $F(\\ln 3)$ bằng:",
+            opts: ["$2$", "$6$", "$8$", "$4$"],
+            ans: 3
+        },
+        {
+            q: "Giả sử $\\int_{0}^{9}f(x)dx=7$ và $\\int_{0}^{9}g(x)dx=1$. Khi đó $I=\\int_{0}^{9}[2f(x)+3g(x)]dx$ bằng:",
+            opts: ["$11$", "$17$", "$23$", "$8$"],
+            ans: 1
+        },
+        {
+            q: "Tích phân $\\int_{0}^{3} e^x dx$ bằng:",
+            opts: ["$e^{3}+\\frac{1}{2}$", "$e-1$", "$\\frac{e^{3}-1}{3}$", "$e^{3}-1$"],
+            ans: 3
+        },
+        {
+            q: "Tính $I=\\int_{0}^{1}(\\frac{1}{2x+1}+3\\sqrt{x})dx$ ta được:",
+            opts: ["$2+\\ln\\sqrt{3}$", "$4+\\ln 3$", "$2+\\ln 3$", "$1+\\ln\\sqrt{3}$"],
+            ans: 0
+        },
+        {
+            q: "Cho hàm số $f(x)$ liên tục trên $\\mathbb{R}$. Gọi $S$ là diện tích hình phẳng giới hạn bởi các đường $y=f(x), y=0, x=-1$ và $x=4$. Đồ thị hàm số $f(x)$ nằm trên trục hoành trong khoảng $(-1; 1)$ và nằm dưới trục hoành trong khoảng $(1; 4)$. Mệnh đề nào dưới đây đúng?",
+            opts: [
+                "$S=\\int_{-1}^{1}f(x)dx-\\int_{1}^{4}f(x)dx$", 
+                "$S=\\int_{-1}^{1}f(x)dx+\\int_{1}^{4}f(x)dx$", 
+                "$S=-\\int_{-1}^{1}f(x)dx-\\int_{1}^{4}f(x)dx$", 
+                "$S=-\\int_{-1}^{1}f(x)dx+\\int_{1}^{4}f(x)dx$"
+            ],
+            ans: 0
+        },
+        {
+            q: "Cho hình phẳng $D$ giới hạn bởi đường cong $y=e^{x}$, trục hoành và các đường thẳng $x=0, x=1$. Khối tròn xoay tạo thành khi quay $D$ quanh trục hoành có thể tích $V$ bằng:",
+            opts: ["$V=\\frac{\\pi(e^{2}+1)}{2}$", "$V=\\frac{e^{2}-1}{2}$", "$V=\\frac{\\pi e^{2}}{3}$", "$V=\\frac{\\pi(e^{2}-1)}{2}$"],
+            ans: 3
+        },
+        {
+            q: "Cho hình phẳng $D$ giới hạn bởi đường cong $y=\\sqrt{2+\\cos x}$, trục hoành và các đường thẳng $x=0, x=\\frac{\\pi}{2}$. Thể tích khối tròn xoay khi quay $D$ quanh $Ox$ là:",
+            opts: ["$V=(\\pi+1)\\pi$", "$V=\\pi-1$", "$V=\\pi+1$", "$V=(\\pi-1)\\pi$"],
+            ans: 0
+        },
+        {
+            q: "Thể tích khối tròn xoay khi cho hình phẳng giới hạn bởi parabol $y=x^{2}$ và đường thẳng $y=2x$ quay xung quanh trục $Ox$ bằng:",
+            opts: [
+                "$\\pi\\int_{0}^{2}(2x-x^{2})dx$", 
+                "$\\pi\\int_{0}^{2}(x^{2}-2x)^{2}dx$", 
+                "$\\pi\\int_{0}^{2}4x^{2}dx+\\pi\\int_{0}^{2}x^{4}dx$", 
+                "$\\pi\\int_{0}^{2}4x^{2}dx-\\pi\\int_{0}^{2}x^{4}dx$"
+            ],
+            ans: 3
+        },
+        {
+            title: "Phần 2: Hình Học Không Gian Oxyz",
+            q: "Trong không gian $Oxyz$, mặt phẳng $(\\alpha): x-2y+z-4=0$ đi qua điểm nào sau đây?",
+            opts: ["$Q(1;-1;1)$", "$N(0;2;0)$", "$P(0;0;-4)$", "$M(1;0;0)$"],
+            ans: 0
+        },
+        {
+            q: "Trong không gian $Oxyz$, vectơ nào dưới đây có giá vuông góc với mặt phẳng $(\\alpha): 2x-3y+1=0$?",
+            opts: ["$\\vec{a}=(2;-3;1)$", "$\\vec{b}=(2;1;-3)$", "$\\vec{c}=(2;-3;0)$", "$\\vec{d}=(3;2;0)$"],
+            ans: 2
+        },
+        {
+            q: "Trong không gian $Oxyz$, cho điểm $A(0;-3;2)$ và mặt phẳng $(P): 2x-y+3z+5=0$. Mặt phẳng đi qua $A$ và song song với $(P)$ có phương trình là:",
+            opts: ["$2x-y+3z+9=0$", "$2x+y+3z-3=0$", "$2x+y+3z+3=0$", "$2x-y+3z-9=0$"],
+            ans: 3
+        },
+        {
+            q: "Trong không gian $Oxyz$, phương trình mặt phẳng $(P)$ đi qua điểm $B(2;1;-3)$, đồng thời vuông góc với hai mặt phẳng $(Q): x+y+3z=0$ và $(R): 2x-y+z=0$ là:",
+            opts: ["$4x+5y-3z+22=0$", "$4x-5y-3z-12=0$", "$2x+y-3z-14=0$", "$4x+5y-3z-22=0$"],
+            ans: 3
+        },
+        {
+            q: "Trong không gian $Oxyz$, vị trí tương đối của hai mặt phẳng $(P): 2x-3y+z-4=0$ và $(Q): 5x-3y-2z-7=0$ là:",
+            opts: ["Song song", "Cắt nhưng không vuông góc", "Vuông góc", "Trùng nhau"],
+            ans: 1
+        },
+        {
+            q: "Trong không gian $Oxyz$, mặt phẳng $(Oxz)$ có phương trình là:",
+            opts: ["$x=0$", "$z=0$", "$x+y+z=0$", "$y=0$"],
+            ans: 3
+        },
+        {
+            q: "Trong không gian $Oxyz$, đường thẳng $d$ đi qua điểm $M(1;1;1)$ có vectơ chỉ phương $\\vec{u}=(1;2;3)$ có phương trình là:",
+            opts: [
+                "$\\begin{cases} x=1+t \\\\ y=1+2t \\\\ z=1-3t \\end{cases}$", 
+                "$\\begin{cases} x=1+3t \\\\ y=1+2t \\\\ z=1+t \\end{cases}$", 
+                "$\\begin{cases} x=1+t \\\\ y=1+2t \\\\ z=1+3t \\end{cases}$", 
+                "$\\begin{cases} x=1+t \\\\ y=1+3t \\\\ z=1+2t \\end{cases}$"
+            ],
+            ans: 2
+        },
+        {
+            q: "Trong không gian $Oxyz$, tính khoảng cách từ $M(1;2;-3)$ đến mặt phẳng $(P): x+2y+2z-10=0$.",
+            opts: ["$\\frac{11}{3}$", "$3$", "$\\frac{7}{3}$", "$\\frac{4}{3}$"],
+            ans: 0
+        },
+        {
+            q: "Trong không gian $Oxyz$, mặt cầu $(S): (x+1)^{2}+y^{2}+(z-3)^{2}=4$. Tọa độ tâm $I$ và bán kính $R$ lần lượt là:",
+            opts: ["$I(1;0;3), R=4$", "$I(1;0;3), R=2$", "$I(-1;0;3), R=2$", "$I(-1;0;3), R=4$"],
+            ans: 2
+        },
+        {
+            q: "Trong không gian $Oxyz$, bán kính $R$ của mặt cầu $(S): x^{2}+y^{2}+z^{2}-8x+10y-6z+49=0$ bằng:",
+            opts: ["$R=1$", "$R=7$", "$R=\\sqrt{151}$", "$R=\\sqrt{99}$"],
+            ans: 0
+        }
+    ];
+
+    // --- HÀM RENDER CÂU HỎI ---
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        let htmlContent = '';
+        
+        const labels = ['A', 'B', 'C', 'D'];
+
+        questions.forEach((item, index) => {
+            // Hiển thị Header phần nếu có
+            if (item.title) {
+                htmlContent += `<h2 style="color: #16a085; text-align: left; margin-top: 40px; border-bottom: 2px solid #16a085; padding-bottom: 10px;">${item.title}</h2>`;
+            }
+            
+            htmlContent += `
+                <div class="question-card" id="q-card-${index}">
+                    <div class="question-title">Câu ${index + 1}:</div>
+                    <div class="question-content">${item.q}</div>
+                    <div class="options-grid">
+            `;
+            
+            item.opts.forEach((opt, optIndex) => {
+                htmlContent += `
+                    <label class="option-label" id="label-q${index}-o${optIndex}">
+                        <input type="radio" name="q${index}" value="${optIndex}">
+                        <span><b>${labels[optIndex]}.</b> ${opt}</span>
+                    </label>
+                `;
+            });
+            
+            htmlContent += `</div></div>`;
+        });
+        
+        container.innerHTML = htmlContent;
+    }
+
+    // --- HÀM XỬ LÝ CHẤM ĐIỂM ---
+    function submitQuiz() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((item, index) => {
+            const selectedOpt = document.querySelector(`input[name="q${index}"]:checked`);
+            
+            if (!selectedOpt) {
+                allAnswered = false;
+                return;
+            }
+            
+            const selectedValue = parseInt(selectedOpt.value);
+            const correctValue = item.ans;
+            
+            // Xóa class cũ
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`label-q${index}-o${i}`).classList.remove('correct', 'wrong');
+            }
+
+            // Đánh dấu đúng/sai
+            if (selectedValue === correctValue) {
+                score++;
+                document.getElementById(`label-q${index}-o${selectedValue}`).classList.add('correct');
+            } else {
+                document.getElementById(`label-q${index}-o${selectedValue}`).classList.add('wrong');
+                document.getElementById(`label-q${index}-o${correctValue}`).classList.add('correct');
+            }
+        });
+
+        if (!allAnswered) {
+            alert("Bạn chưa trả lời hết các câu hỏi. Vui lòng hoàn thành trước khi nộp bài!");
+            return;
+        }
+
+        // Khóa các ô chọn
+        const allRadios = document.querySelectorAll('input[type="radio"]');
+        allRadios.forEach(radio => radio.disabled = true);
+        
+        document.getElementById('btn-submit').disabled = true;
+        
+        // Hiện kết quả
+        const resultArea = document.getElementById('result-area');
+        const scoreText = document.getElementById('score-text');
+        
+        resultArea.style.display = 'block';
+        scoreText.innerHTML = `${score} / 20 <br><span style="font-size:0.5em; color:#555;">(${score * 0.5} Điểm)</span>`;
+        
+        // Cuộn xuống xem kết quả
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Khởi tạo trang
+    renderQuiz();
+</script>
+
+</body>
+</html>
